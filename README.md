@@ -2,7 +2,9 @@
 
 See what AI agents pay for on Stellar. One place to look up x402 payments, MPP Router payments and MPP payment channels, where every payment links to its transaction.
 
-**Live:** https://emanuelbenavile.github.io/agent-payments-explorer/
+[**Open the explorer**](https://emanuelbenavile.github.io/agent-payments-explorer/) | [**Read the docs**](https://emanuelbenavile.github.io/agent-payments-explorer/docs.html)
+
+![Agent Payments Explorer](web/brand/cover.jpg)
 
 **The problem.** On chain, an agent payment looks like any other token transfer, so nobody can tell how much agents really use Stellar. Payment channels are harder still: each one is its own contract, no registry lists them, and the public RPC forgets their events after about 7 days.
 
