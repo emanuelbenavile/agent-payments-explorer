@@ -125,7 +125,7 @@ td a:hover, .finding li a:hover { text-decoration: underline; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px 28px; }
 .facts dt { color: var(--soft); font-size: 0.87rem; }
 .facts dd { font-weight: 550; overflow-wrap: anywhere; }
-.steps { list-style: none; padding: 0; display: grid; }
+.steps { list-style: none; display: grid; }
 .steps li { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0 18px; padding: 0 0 20px 26px; }
 .steps li::before { content: ""; position: absolute; left: 4px; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--mpp); }
 .steps li:not(:last-child)::after { content: ""; position: absolute; left: 8px; top: 22px; bottom: 0; width: 1px; background: var(--line); }
