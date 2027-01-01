@@ -1,0 +1,31 @@
+{
+  "name": "agent-payments-explorer",
+  "version": "0.1.0",
+  "description": "Explorer for agent payments on Stellar: x402 payments and MPP channels",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  },
+  "scripts": {
+    "start": "node src/cli.ts start",
+    "index": "node src/cli.ts index",
+    "watch": "node src/cli.ts watch",
+    "discover": "node src/cli.ts discover",
+    "stats": "node src/cli.ts stats",
+    "site": "node src/cli.ts site",
+    "test": "node --test 'test/*.test.ts'",
+    "typecheck": "tsc"
+  },
+  "overrides": {
+    "axios": "^1.23.0"
+  }
+}

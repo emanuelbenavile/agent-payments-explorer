@@ -1,0 +1,65 @@
+name: Update and publish the site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# One at a time: two runs would overwrite each other's index.
+concurrency:
+  group: site
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+      # The RPC forgets channel events after about 7 days, so the index is kept
+      # between runs in the `data` branch. Without it, older channels are lost.
+      - name: Restore the index
+        run: |
+          git fetch --depth 1 origin data
+          mkdir -p data
+          git show FETCH_HEAD:explorer.sqlite.gz | gunzip > data/explorer.sqlite
+
+      # If a network is down, publish what is already indexed.
+      - run: npm run index || echo "::warning::A network could not be read"
+      - run: npm run discover || echo "::warning::Discovery did not finish"
+      - run: npm run site
+
+      # A single commit, replaced each time, so the repository does not grow.
+      - name: Save the index
+        run: |
+          node -e 'new (require("node:sqlite").DatabaseSync)("data/explorer.sqlite").exec("VACUUM INTO \x27data/save.sqlite\x27")'
+          git init -q "$RUNNER_TEMP/save"
+          gzip -c data/save.sqlite > "$RUNNER_TEMP/save/explorer.sqlite.gz"
+          cd "$RUNNER_TEMP/save"
+          git add explorer.sqlite.gz
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Save the index"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:data
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
