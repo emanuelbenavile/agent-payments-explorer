@@ -12,7 +12,7 @@ See what AI agents pay for on Stellar. One place to look up x402 payments, MPP R
 - **Teams that fund channels:** what each channel paid out, and whether money was left behind in a closed one.
 - **Anyone measuring adoption:** counts per token that can be checked one by one, with accounts that pay themselves left out.
 
-**Why it exists.** It started at the Stellar summit in São Paulo, which had an x402 bounty. The feedback there was that Stellar needed a way to see these payments, and that x402scan could be adapted for it. That became StellarScan (see [prior work](#prior-work)). This explorer is the next step, written from scratch. The question also comes up in the #x402 channel of Stellar's public developer Discord: in June 2026 the operator of a paid service asked whether a Dune-style dashboard of x402 and MPP events exists for Stellar, and in August whether services can be registered or indexed.
+**Why it exists.** It started at the Stellar summit in São Paulo, which had an x402 bounty. The feedback there was that Stellar needed a way to see these payments, and that x402scan could be adapted for it. That became StellarScan (see [prior work](#prior-work)). This explorer is the next step, written from scratch. The question also comes up in the #x402 channel of Stellar's public developer Discord: in June 2026 the operator of a paid service [asked](https://discord.com/channels/897514728459468821/1478431039679627305/1513195926158704710) whether a Dune-style dashboard of x402 and MPP events exists for Stellar, and in August [whether services can be registered or indexed](https://discord.com/channels/897514728459468821/1478431039679627305/1542842791229522001). Now they can: see [list your service](#list-your-service).
 
 ## How to run
 
@@ -70,7 +70,27 @@ RPC ──────> decode.ts ─────┘
 | Mainnet | ROZO MPP Router | MPP Router |
 | Testnet | x402.org facilitator | x402 |
 
-Each account is in [`src/payments.ts`](src/payments.ts) with a link to the public page that names it (OpenZeppelin's needs a free API key). To cover another one, add it to `PAYMENT_SOURCES`.
+Each account is in [`sources.json`](sources.json) with a link to the public page that names it (OpenZeppelin's needs a free API key).
+
+### List your service
+
+On chain, an MPP charge is a plain transfer: nothing marks it as MPP. So the explorer needs to know which account gets paid. Any MPP service or x402 facilitator can be added without writing code:
+
+1. See what would be counted: `npm run check -- G...` for a service, or add `--role "fee payer"` for a facilitator.
+2. Add an entry to [`sources.json`](sources.json) and open a pull request, or fill in [this form](https://github.com/emanuelbenavile/agent-payments-explorer/issues/new?template=list-your-service.yml).
+
+```json
+{
+  "id": "mpp-your-service",
+  "protocol": "mpp",
+  "name": "Your service",
+  "account": "G...",
+  "role": "recipient",
+  "evidence": "https://your-service.example/openapi.json"
+}
+```
+
+`evidence` must be a public page that shows the account. Use an account that only receives payments for the service, because every token transfer to it is counted. Once merged, the next update reads its whole history and gives it a page. If the account changes later, use a new `id`, so its history is read from the start.
 
 ### Finding unknown facilitators
 
@@ -97,6 +117,7 @@ A lead is not proof. It can be a private facilitator, or the service itself usin
 | `npm run index` | Read once and print a summary |
 | `npm run watch` | Keep reading, without the dashboard |
 | `npm run discover` | Look for unknown facilitators on mainnet |
+| `npm run check -- G...` | Show what would be counted for an account, without saving it |
 | `npm run stats` | Print the summary without using the network |
 | `npm run site` | Write the dashboard as static files in `site/` |
 | `npm test` | Run the tests, offline |

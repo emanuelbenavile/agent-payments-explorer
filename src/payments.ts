@@ -1,6 +1,8 @@
+import listed from "../sources.json" with { type: "json" };
 import { Address, extractBaseAddress, FeeBumpTransaction, Networks, scValToNative, TransactionBuilder } from "@stellar/stellar-sdk";
 import { PAGE_SIZE, type Horizon, type HorizonTransaction } from "./horizon.ts";
 import type { Network } from "./networks.ts";
+import { readSources } from "./sources.ts";
 import type { Store } from "./store.ts";
 
 export type Protocol = "x402" | "mpp";
@@ -20,53 +22,8 @@ export interface PaymentSource {
   evidence: string;
 }
 
-export const PAYMENT_SOURCES: Record<Network, readonly PaymentSource[]> = {
-  mainnet: [
-    {
-      id: "x402-openzeppelin",
-      protocol: "x402",
-      name: "OpenZeppelin x402 facilitator",
-      account: "GA5SXMFJTUPTZRIEKM6XZLCYOZRMUEE6KGAHL3GXDBG64DYOUIWYIF3M",
-      role: "fee payer",
-      evidence: "https://channels.openzeppelin.com/x402/supported", // needs a free key
-    },
-    {
-      id: "x402-rail402",
-      protocol: "x402",
-      name: "Rail402 facilitator",
-      account: "GDNEMVVIZENA2WNMGIBPFUNMIKTLDLUFUXKEIG6DYZWHJVFDSWICCFJY",
-      role: "fee payer",
-      evidence: "https://mainnet.rail402.dev/supported",
-    },
-    {
-      id: "x402-vellar",
-      protocol: "x402",
-      name: "Vellar facilitator",
-      account: "GBB7PVDR642MJSALMD3PN4SAPZHUJP555XQMFJJNUH3AN33UQY7FVL3H",
-      role: "fee payer",
-      evidence: "https://github.com/Vellar-Wallet/vellar-dapp/blob/main/services/lifecycle-service/src/server.ts",
-    },
-    // The router sells over both MPP and x402, and the transfer looks the same.
-    {
-      id: "mpp-rozo",
-      protocol: "mpp",
-      name: "ROZO MPP Router",
-      account: "GDK3AVW3YE6UL3J4WLNKBMP65KSY32YPUKIOC6PXW65XJ3LEG3YIDXXB",
-      role: "recipient",
-      evidence: "https://apiserver.mpprouter.dev/health",
-    },
-  ],
-  testnet: [
-    {
-      id: "x402-org",
-      protocol: "x402",
-      name: "x402.org facilitator",
-      account: "GC5OLUZ4WANPN6VT7YGTK2SRMZG762KOVKJXHWIO4K57UBASO2FMNRET",
-      role: "fee payer",
-      evidence: "https://www.x402.org/facilitator/supported",
-    },
-  ],
-};
+/** Anyone can add their service: see "List your service" in the README. */
+export const PAYMENT_SOURCES = readSources(listed);
 
 const PASSPHRASE: Record<Network, string> = { mainnet: Networks.PUBLIC, testnet: Networks.TESTNET };
 

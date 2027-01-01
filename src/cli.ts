@@ -8,14 +8,17 @@ import { PAYMENT_SOURCES, syncPayments } from "./payments.ts";
 import { buildReport } from "./report.ts";
 import { HttpRpc } from "./rpc.ts";
 import { buildSite, serveSite } from "./site.ts";
+import { readSources } from "./sources.ts";
 import { Store } from "./store.ts";
 
-const USAGE = `Usage: node src/cli.ts <start|index|watch|discover|stats|site> [--network mainnet|testnet]
+const USAGE = `Usage: node src/cli.ts <start|index|watch|discover|check|stats|site> [--network mainnet|testnet]
 
   start     read the network, open the dashboard on PORT (default 4020) and keep it updated
   index     read new payments and channel events once and exit
   watch     keep reading every WATCH_SECONDS (default 30)
   discover  look for accounts that settle payments and are not known yet (mainnet)
+  check     show what would be counted for an account before listing it:
+            check G... [--role recipient|"fee payer"] [--network testnet]
   stats     print what has been indexed
   site      write the dashboard as static files in SITE_PATH (default site)`;
 
@@ -24,7 +27,7 @@ const DISCOVERY_EVERY_MS = 60 * 60_000;
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
-  options: { network: { type: "string" } },
+  options: { network: { type: "string" }, role: { type: "string", default: "recipient" } },
 });
 const command = positionals[0] ?? "";
 const networks = NETWORKS.filter((n) => !values.network || n === values.network);
@@ -32,12 +35,13 @@ const watchSeconds = Number(process.env.WATCH_SECONDS ?? 30);
 const sitePath = process.env.SITE_PATH ?? "site";
 const port = Number(process.env.PORT ?? 4020);
 
-if (!["start", "index", "watch", "discover", "stats", "site"].includes(command) || networks.length === 0 || !(watchSeconds > 0)) {
+if (!["start", "index", "watch", "discover", "check", "stats", "site"].includes(command) || networks.length === 0 || !(watchSeconds > 0)) {
   console.error(USAGE);
   process.exit(1);
 }
 
-const store = new Store(process.env.DB_PATH ?? "data/explorer.sqlite");
+// A check must leave nothing behind, so it gets a database of its own.
+const store = new Store(command === "check" ? ":memory:" : process.env.DB_PATH ?? "data/explorer.sqlite");
 
 if (command === "stats") {
   networks.forEach(printStats);
@@ -47,6 +51,8 @@ if (command === "stats") {
 } else if (command === "index") {
   if (!(await syncAll())) process.exitCode = 1;
   networks.forEach(printStats);
+} else if (command === "check") {
+  await check(positionals[1] ?? "", values.role);
 } else if (command === "discover") {
   await discover();
 } else {
@@ -84,6 +90,18 @@ async function openDashboard() {
   return server;
 }
 
+/** Reads one account the way the indexer would, without saving it. */
+async function check(account: string, role: string): Promise<void> {
+  const network: Network = values.network === "testnet" ? "testnet" : "mainnet";
+  const entry = { id: "check", protocol: role === "recipient" ? "mpp" : "x402", name: "Check", account, role, evidence: "https://example.com" };
+  const source = readSources({ mainnet: [], testnet: [], [network]: [entry] })[network][0]!;
+  await syncPayments(network, source, new HttpHorizon(horizonUrl(network)), store);
+  // The site counts an account paying itself apart.
+  const payments = store.payments(network).filter((p) => p.payer !== p.recipient);
+  const payers = new Set(payments.map((p) => p.payer));
+  console.log(`${network}: ${payments.length} payments from ${payers.size} accounts would be counted for ${account}`);
+}
+
 /** Mainnet only: testnet has thousands of throwaway services. */
 async function discover(signal?: AbortSignal): Promise<void> {
   if (!networks.includes("mainnet")) return console.log("Discovery only runs on mainnet.");
@@ -107,6 +125,8 @@ async function syncAll(): Promise<boolean> {
       const horizon = new HttpHorizon(horizonUrl(network));
       // Testnet has tens of thousands of test payments, so they start where channels do.
       const fromLedger = network === "testnet" ? store.progress(network)?.firstLedger : undefined;
+      const removed = store.keepSources(network, PAYMENT_SOURCES[network].map((source) => source.id));
+      if (removed) console.log(`${network}: removed ${removed} payments from sources no longer listed`);
       for (const source of PAYMENT_SOURCES[network]) {
         const payments = await syncPayments(network, source, horizon, store, fromLedger);
         console.log(`${new Date().toISOString()} ${network}: ${payments} new payments from ${source.name}`);

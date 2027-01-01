@@ -76,3 +76,23 @@ test("can start at a given ledger, and only the first time", async () => {
   await syncPayments("testnet", x402, horizon, store, 1000);
   assert.equal(horizon.cursors.at(-1), "5000000000000");
 });
+
+test("a renamed source takes over its payments, and a removed one leaves none", () => {
+  const payment = { txHash: "a".repeat(64), ledger: 1, closedAt: "2026-12-27T00:00:00Z", payer: PAYER, recipient: SERVICE, token: TOKEN, amount: 1n };
+  const renamed = { ...mpp, id: "mpp-new" };
+  store.savePayments("testnet", mpp, [payment], "1");
+  store.savePayments("testnet", x402, [], "1");
+  store.saveSponsored("testnet", "discover:service", [], "1");
+
+  assert.equal(store.keepSources("testnet", ["x402", "mpp"]), 0);
+  assert.equal(store.paymentCursor("testnet", "mpp"), "1");
+
+  assert.equal(store.keepSources("testnet", ["x402", "mpp-new"]), 1);
+  assert.equal(store.paymentCursor("testnet", "x402"), null);
+  assert.equal(store.paymentCursor("testnet", "discover:service"), "1");
+  store.savePayments("testnet", renamed, [payment], "1");
+  assert.deepEqual(store.payments("testnet").map((p) => p.source), ["mpp-new"]);
+
+  store.keepSources("testnet", ["x402"]);
+  assert.deepEqual(store.payments("testnet"), []);
+});

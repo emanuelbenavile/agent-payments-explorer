@@ -3,7 +3,7 @@
 
 const PAGE = 12;
 const DAY = 86_400_000;
-const PROTOCOLS = { x402: "x402", mpp: "MPP Router" };
+const PROTOCOLS = { x402: "x402", mpp: "MPP service" };
 const STATUS = { open: "Open", closing: "Closing", closed: "Closed", refunded: "Refunded" };
 const main = document.getElementById("main");
 const cache = new Map();
@@ -71,7 +71,7 @@ function homePage(data) {
     el("section", { class: "intro" },
       el("div", {},
         el("h1", {}, `Agent payments on Stellar${data.network === "testnet" ? " testnet" : ""}`),
-        el("p", { class: "lead" }, `Every x402 payment, MPP Router payment and MPP channel found since ${date(between.at(-1)?.at)}, each linked to its transaction.`),
+        el("p", { class: "lead" }, `Every x402 payment, MPP service payment and MPP channel found since ${date(between.at(-1)?.at)}, each linked to its transaction.`),
       ),
       searchBox(data),
     ),

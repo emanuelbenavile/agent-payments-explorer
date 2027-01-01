@@ -1,0 +1,34 @@
+name: List your service
+description: Add an MPP service or an x402 facilitator to the explorer
+title: "List: "
+body:
+  - type: input
+    id: name
+    attributes: { label: Name }
+    validations: { required: true }
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it?
+      options:
+        - MPP service (this account gets paid)
+        - x402 facilitator (this account pays the network fee)
+    validations: { required: true }
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      options: [Mainnet, Testnet]
+    validations: { required: true }
+  - type: input
+    id: account
+    attributes:
+      label: Stellar account
+      placeholder: G...
+    validations: { required: true }
+  - type: input
+    id: evidence
+    attributes:
+      label: Public page that shows this account
+      placeholder: https://
+    validations: { required: true }

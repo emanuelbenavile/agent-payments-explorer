@@ -243,6 +243,32 @@ export class Store {
     return saved;
   }
 
+  /**
+   * Deletes the payments of sources that are no longer listed. A payment is stored once, so a listed
+   * source may have skipped one that a deleted source already had: all of them are read again.
+   */
+  keepSources(network: Network, ids: string[]): number {
+    const listed = JSON.stringify(ids);
+    this.#db.exec("BEGIN IMMEDIATE");
+    try {
+      const { changes } = this.#db
+        .prepare(`DELETE FROM payments WHERE network = ? AND source NOT IN (SELECT value FROM json_each(?))`)
+        .run(network, listed);
+      // Discovery keeps its own cursors in the same table.
+      this.#db
+        .prepare(
+          `DELETE FROM payment_cursors WHERE network = ? AND source NOT LIKE 'discover:%'
+           AND (? > 0 OR source NOT IN (SELECT value FROM json_each(?)))`,
+        )
+        .run(network, changes, listed);
+      this.#db.exec("COMMIT");
+      return Number(changes);
+    } catch (error) {
+      this.#db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
   /** Same rule as `savePage`. The cursor belongs to the service that was read. */
   saveSponsored(network: Network, cursorId: string, transfers: SponsoredTransfer[], cursor: string): number {
     const insert = this.#db.prepare(`INSERT OR IGNORE INTO sponsored_transfers VALUES (?, ?, ?, ?, ?, ?)`);

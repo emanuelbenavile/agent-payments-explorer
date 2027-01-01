@@ -1,6 +1,6 @@
 # Agent Payments Explorer
 
-x402 payments, MPP Router payments and MPP payment channels on Stellar, read from the public ledger.
+x402 payments, MPP service payments and MPP payment channels on Stellar, read from the public ledger.
 
 Static JSON files, no key needed. Replace {network} with mainnet or testnet.
 
@@ -11,7 +11,7 @@ Static JSON files, no key needed. Replace {network} with mainnet or testnet.
 Notes
 - In `payments` in summary.json, `count`, `payers`, `repeatPayers`, `recipients` and `volume` leave out accounts that pay themselves. Those are only in `selfPayments`. payments.json lists them with `selfPayment: true`.
 - `via` is the `id` of an entry in `sources`: the known account the payment was found through. `evidence` there is the public page that names that account.
-- `protocol: "mpp"` means the MPP Router. It also sells through x402 to the same account, and the chain does not tell them apart.
+- `protocol: "mpp"` means the payment went to a listed MPP service, today the ROZO MPP Router. It also sells through x402 to the same account, and the chain does not tell them apart.
 - `unidentified` lists accounts that settle payments for known x402 services and that no source names. They are leads, not proof of a facilitator, and are not in any total.
 - Coverage is partial: only payments found through `sources` are counted.
 - Amounts are decimal strings in units of their token. `token` is a contract id: look it up in `tokens` in summary.json. If `decimalsKnown` is false the amount is in raw units.

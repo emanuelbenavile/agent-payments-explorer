@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
+    <title>Agent Payments Explorer for Stellar</title>
+    <meta name="description" content="Look up x402 payments and MPP payment channels on Stellar. Every figure links to its transaction." />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:title" content="Agent Payments Explorer for Stellar" />
+    <meta property="og:description" content="See what AI agents pay for on Stellar: x402 payments, MPP services and payment channels." />
+    <meta property="og:image" content="https://emanuelbenavile.github.io/agent-payments-explorer/brand/cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="top"><div class="bar">
+      <a class="brand" href="./"><img src="icon.svg" alt="" width="26" height="26" />Agent Payments Explorer</a>
+      <nav class="switch" aria-label="Network">
+        <a href="#/mainnet" data-network="mainnet">Mainnet</a>
+        <a href="#/testnet" data-network="testnet">Testnet</a>
+      </nav>
+    </div></header>
+    <main id="main" tabindex="-1"><p class="loading">Loading payments…</p></main>
+    <footer>
+      <p id="freshness"></p>
+      <p>
+        Open data for people and agents: <a href="llms.txt">how to read it as JSON</a>.
+        <a href="https://github.com/emanuelbenavile/agent-payments-explorer#list-your-service">List your service</a>.
+        <a href="https://github.com/emanuelbenavile/agent-payments-explorer">Source code</a>, Apache 2.0.
+      </p>
+    </footer>
+    <noscript>This page needs JavaScript. The same data is available as JSON: see llms.txt.</noscript>
+  </body>
+</html>

@@ -20,6 +20,7 @@
     "index": "node src/cli.ts index",
     "watch": "node src/cli.ts watch",
     "discover": "node src/cli.ts discover",
+    "check": "node src/cli.ts check",
     "stats": "node src/cli.ts stats",
     "site": "node src/cli.ts site",
     "test": "node --test 'test/*.test.ts'",
